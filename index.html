@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irányítópult</title>
+<meta name="description" content="Személyes egyetemi irányítópult: órarend, zh-k, tervező.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<script>
+  // Apply the last used theme before the first paint, so the page never flashes the wrong colours.
+  try {
+    const c = JSON.parse(localStorage.getItem('ip-theme-cache') || 'null');
+    if (c) {
+      const dark = c.mode === 'dark' || (c.mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      const r = document.documentElement, vars = Object.assign({}, c.common, dark ? c.dark : c.light);
+      for (const k in vars) r.style.setProperty(k, vars[k]);
+      r.style.colorScheme = dark ? 'dark' : 'light';
+      r.dataset.density = c.density || 'normal';
+    }
+  } catch (e) {}
+</script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#view">Ugrás a tartalomra</a>
+<header class="topbar">
+  <a class="brand" href="#/kezdolap" aria-label="Irányítópult, kezdőlap">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><rect x="7" y="7" width="8" height="8" rx="2" fill="var(--accent-ink)"/><rect x="17" y="7" width="8" height="8" rx="2" fill="var(--accent-ink)" opacity=".7"/><rect x="7" y="17" width="8" height="8" rx="2" fill="var(--accent-ink)" opacity=".7"/><rect x="17" y="17" width="8" height="8" rx="2" fill="var(--accent-ink)"/></svg>
+    <span>Irányítópult</span>
+  </a>
+  <nav class="tabs" aria-label="Fő menü"></nav>
+</header>
+<main id="view" tabindex="-1"><p class="muted page">Betöltés…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
