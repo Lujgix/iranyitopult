@@ -3,6 +3,8 @@ export const MODULES = {
   kezdolap: 'Kezdőlap',
   orarend: 'Órarend',
   tervezo: 'Tervező',
+  tanulmanyok: 'Tanulmányok',
+  beerkezo: 'Beérkező',
   konyvtar: 'Könyvtár',
   beallitasok: 'Beállítások'
 };

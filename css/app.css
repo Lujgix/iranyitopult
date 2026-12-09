@@ -479,3 +479,49 @@ button.tt-tag { border: 0; background: none; padding: 0; cursor: pointer; text-a
 .card.wide .qbadge { width: 40px; height: 40px; border-radius: 10px; font-size: 1.1rem; }
 .card.wide .qtext b { font-size: 1rem; }
 .card.wide .qtext small { font-size: .8rem; }
+
+/* Tanulmányok */
+input[type="number"] { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: calc(var(--radius) * .6); padding: 8px 10px; width: 100%; }
+.studies .card { margin-bottom: var(--gap); display: grid; gap: 12px; }
+.st-sem-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.st-sem-name { flex: 1; min-width: 180px; font-size: 1.15rem; font-weight: 650; }
+.badge { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.st-table { display: grid; gap: 6px; }
+.st-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px minmax(150px, 220px) 36px; gap: 10px; align-items: center; }
+.st-headrow { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.st-name { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.st-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.studies .card > .btn { justify-self: start; }
+.st-stats { padding-top: 10px; border-top: 1px solid var(--line); margin-top: 0; }
+.st-help { font-size: .82rem; max-width: 75ch; }
+@media (max-width: 620px) { .st-row { grid-template-columns: 76px minmax(0, 1fr) 36px; row-gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); } .st-row > .st-name { grid-column: 1 / -1; } .st-headrow { display: none; } }
+
+/* Beérkező */
+.inbox .ib-state { display: grid; min-height: 0; gap: 6px; margin-bottom: var(--gap); }
+.ib-error { color: var(--prio1); font-weight: 600; }
+.ib-intro { text-align: left; }
+.ib-h { font-size: 1.1rem; margin: 10px 0; }
+.ib-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ib-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ib-item.undone, .ib-item.duplicate { opacity: .6; }
+.ib-item.undone b { text-decoration: line-through; }
+.ib-kind { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; color: #fff; background: var(--accent); min-width: 64px; text-align: center; }
+.ib-kind.k-zh { background: var(--prio1); } .ib-kind.k-vizsga { background: var(--prio2); } .ib-kind.k-hatarido { background: var(--prio3); }
+.ib-text { display: grid; min-width: 0; }
+.ib-text small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-st { font-size: .8rem; color: var(--muted); }
+.ib-item.unmatched .ib-st { color: var(--prio2); font-weight: 600; }
+
+/* narrow screens: page title on its own line, buttons below it */
+@media (max-width: 640px) { .head-row { grid-template-columns: 1fr; align-items: start; } .head-row > .row { flex-wrap: wrap; } }
+
+/* Beérkező: important mails */
+.ib-count { font-size: .8rem; background: var(--prio1); color: #fff; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+.ib-kind.k-fontos { background: var(--prio1); }
+.ib-important { align-items: start; }
+.ib-preview { font-size: .85rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ib-why { font-size: .78rem; color: var(--accent); font-weight: 600; }
+.ib-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .ib-item { grid-template-columns: auto minmax(0, 1fr); } .ib-item > :last-child { grid-column: 1 / -1; justify-content: flex-start; } }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }

@@ -5,6 +5,9 @@ import { holidayOn } from '../calendar/cal.js';
 import * as ex from '../timetable/exams.js';
 import * as T from '../planner/tasks.js';
 import * as X from './tiles-extra.js';
+import * as G from '../grades/grades.js';
+import * as I from '../inbox/inbox.js';
+import { account as gmailAccount } from '../inbox/gmail.js';
 import { debounce } from '../ui.js';
 
 // "Következő óra": what's on now, or the next class, from the imported timetable.
@@ -72,6 +75,34 @@ function urgentTile(s, ctx) {
   return { ...base, big: first.t.title, text: `${cap(when)}${first.t.time ? ' ' + first.t.time : ''}${items.length > 1 ? ` · utána még ${items.length - 1}` : ''}`, urgent: !!first.d && first.d <= T.today() };
 }
 
+// "Tanulmányi átlag": the current semester's weighted average and credits, plus the overall figures.
+function creditTile(ctx) {
+  const base = { name: 'Tanulmányi átlag', color: 'var(--accent)', href: '#/tanulmanyok', link: 'Tanulmányok' };
+  const sems = ctx.grades.semesters;
+  const all = sems.flatMap(s => s.items);
+  if (!all.length) return { ...base, big: 'Még nincs kredit', text: 'A Tanulmányok oldalon add meg a tárgyaid kreditjét és jegyét, és itt látod az átlagodat.' };
+  const cur = sems[0], s = G.stats(cur.items);
+  const parts = [`${s.done}/${s.taken} kredit teljesítve`, `kreditindex ${G.fmt(s.ki)}`, `korrigált ${G.fmt(s.kki)}`];
+  if (s.pending) parts.push(`${s.pending} tárgy jegy nélkül`);
+  if (sems.length > 1) { const t = G.stats(all); parts.push(`összesen ${t.done} kredit, átlag ${G.fmt(t.avg)}`); }
+  return { ...base, big: s.avg === null ? `${cur.name}: még nincs jegy` : `${G.fmt(s.avg)} · ${cur.name}`, text: parts.join(' · ') };
+}
+
+// "Beérkező": what came in from the e-mails lately, and when Gmail was last checked.
+function inboxTile(ctx) {
+  const base = { name: 'Beérkező', color: 'var(--accent)', href: '#/beerkezo', link: 'Beérkező' };
+  const acc = gmailAccount(), box = ctx.inbox;
+  if (!acc) return { ...base, big: 'Nincs összekapcsolva', text: 'Kapcsold össze a Gmailt, és a zh-k, határidők, jegyek maguktól bekerülnek.' };
+  const day = Date.now() - 864e5;
+  const recent = box.log.filter(e => e.status === 'added' && e.at > day);
+  const open = box.log.filter(e => e.kind === 'fontos' && e.status === 'info');
+  const last = box.lastCheck ? new Date(box.lastCheck).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'még soha';
+  if (box.lastError) return { ...base, big: 'Hiba a frissítésnél', text: `${box.lastError} · utoljára sikerült: ${last}`, urgent: true };
+  const big = [recent.length ? `${recent.length} új tétel` : '', open.length ? `${open.length} fontos levél` : ''].filter(Boolean).join(' · ') || 'Nincs új fontos levél';
+  const items = [...open.slice(0, 2).map(e => e.summary), ...recent.slice(0, 2).map(e => e.summary)];
+  return { ...base, big, text: (items.length ? items.join(' · ') + ' · ' : '') + `Utoljára frissítve: ${last}`, urgent: open.length > 0 };
+}
+
 function greeting(h) {
   if (h < 5) return 'Szép estét';
   if (h < 10) return 'Jó reggelt';
@@ -90,7 +121,9 @@ const TILES = {
   felev: (s, ctx) => X.semesterTile(ctx),
   visszaszamlalo: (s, ctx) => X.countdownTile(ctx),
   jegyzet: (s, ctx) => X.noteTile(ctx, ctx.editing),
-  terheles: (s, ctx) => X.loadTile(ctx, ctx.wide?.includes('terheles'))
+  terheles: (s, ctx) => X.loadTile(ctx, ctx.wide?.includes('terheles')),
+  kreditek: (s, ctx) => creditTile(ctx),
+  beerkezo: (s, ctx) => inboxTile(ctx)
 };
 
 // Stored layout made valid: tiles added since last time go to the end, removed ones are dropped.
@@ -107,7 +140,7 @@ function layout(s) {
 export async function render(el, app) {
   let editing = false;
   let dragKey = null;
-  const ctx = { ...(await tt.load()), exams: await ex.loadExams(), tasks: await T.loadTasks(), ...(await X.loadExtra()) };     // data the tiles show
+  const ctx = { ...(await tt.load()), exams: await ex.loadExams(), tasks: await T.loadTasks(), grades: await G.loadGrades(), inbox: await I.loadInbox(), ...(await X.loadExtra()) };     // data the tiles show
   const dlg = document.createElement('dialog');
   dlg.className = 'dlg';
   // the quick note saves itself shortly after typing stops

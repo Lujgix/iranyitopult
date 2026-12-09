@@ -5,11 +5,14 @@ import { MODULES, START } from './modules.js';
 import { debounce, esc, toast } from './ui.js';
 import * as home from './views/home.js';
 import * as planner from './views/planner.js';
+import * as studies from './views/studies.js';
+import * as inboxView from './views/inbox.js';
+import { startAuto } from './inbox/inbox.js';
 import * as settingsView from './views/settings.js';
 import * as library from './views/library.js';
 import * as timetable from './views/timetable.js';
 
-const VIEWS = { kezdolap: home, orarend: timetable, tervezo: planner, konyvtar: library, beallitasok: settingsView };
+const VIEWS = { kezdolap: home, orarend: timetable, tervezo: planner, tanulmanyok: studies, beerkezo: inboxView, konyvtar: library, beallitasok: settingsView };
 let leaveView = null;   // cleanup returned by the current view (timers, listeners)
 
 const view = document.getElementById('view');
@@ -60,6 +63,8 @@ addEventListener('hashchange', show);
 addEventListener('pagehide', () => { if (dirty) save(); });
 store.askPersistent();
 await show();
+// new mail is checked quietly while the app is open; redraw the page if something came in
+startAuto(fresh => { if (fresh?.length && ['kezdolap', 'beerkezo', 'orarend', 'tervezo', 'tanulmanyok'].includes(currentRoute())) show(); });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
